@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Golf dal video</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+/* quattro pagine nello stesso file (hash), una colonna; ogni pagina apre con i modelli usati */
+:root{--bg:#f4f6f1;--surface:#fff;--ink:#17241c;--muted:#536258;--line:#d5ddd1;--brand:#1f4d36;--onbrand:#fff;--warn:#8a4b08;--warnbg:#fbf0dd}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1813;--surface:#17231c;--ink:#e8eee7;--muted:#a3b3a7;--line:#2d3d33;--brand:#b7e36b;--onbrand:#12200f;--warn:#f2c27b;--warnbg:#33260f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1813;--surface:#17231c;--ink:#e8eee7;--muted:#a3b3a7;--line:#2d3d33;--brand:#b7e36b;--onbrand:#12200f;--warn:#f2c27b;--warnbg:#33260f;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Outfit,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:820px;margin:0 auto;padding-block:24px 56px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+nav a{padding:7px 16px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:500}
+nav a[aria-current="page"]{background:var(--brand);color:var(--onbrand);border-color:var(--brand)}
+a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+h1{font-size:30px;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+h2{font-size:21px;color:var(--brand);margin:34px 0 10px;text-wrap:balance}
+p,ul,ol{max-width:68ch;margin:0 0 12px}
+li{margin-bottom:5px}
+.sub{color:var(--muted)}
+.scroll{overflow-x:auto;margin:8px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--surface);font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+.warn{background:var(--warnbg);border:1px solid var(--warn);border-radius:8px;padding:12px 14px;margin:12px 0}
+.warn p:last-child{margin:0}
+figure{margin:14px 0}
+figure img,figure video{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+figure.chart img{background:#fff}
+figure.tall{max-width:340px}
+figcaption{font-size:13.5px;color:var(--muted);padding:6px 2px}
+.models{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 16px;margin:8px 0 16px}
+.models>div{padding:14px 0;border-bottom:1px solid var(--line)}
+.models>div:last-child{border-bottom:0}
+.models h3{font-size:17px;margin:0;line-height:1.35}
+.models .kind{display:block;font-size:13.5px;color:var(--muted);margin-bottom:6px}
+.models p{margin:0 0 4px;font-size:15px}
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Pagine"><a href="#quadro">Quadro</a><a href="#putt">Putt</a><a href="#swing">Swing</a><a href="#swing-3d">Swing 3D</a></nav>
+
+<section data-page="quadro">
+<h1>Golf dal video</h1>
+<p>Tre lavori sull'analisi del golf con la visione artificiale. Un telefono solo (Samsung S24 Ultra), elaborazione sul portatile, Python.</p>
+<div class="scroll"><table>
+<tr><th>Parte</th><th>Camera</th><th>Cosa dà</th><th>Modelli principali</th><th>Stato</th></tr>
+<tr><td><a href="#putt">Putt</a></td><td>dietro la buca</td><td>esito, posizione finale, velocità</td><td>nessuna rete neurale per le misure; MediaPipe solo per lo scheletro nel video</td><td>provato su 50 putt veri</td></tr>
+<tr><td><a href="#swing">Swing</a></td><td>frontale</td><td>posizioni, spostamenti, angoli, bastone, tempi</td><td>MediaPipe heavy; un modello addestrato da me per il bastone</td><td>provato su 21 swing</td></tr>
+<tr><td><a href="#swing-3d">Swing 3D</a></td><td>la stessa frontale</td><td>manichino ruotabile, rotazioni di bacino e petto</td><td>GVHMR (solo ricerca)</td><td>esperimento su 3 swing</td></tr>
+</table></div>
+<p>Il metodo: specifiche, studio di fattibilità, protocollo di ripresa e poi codice. Uso visione artificiale classica o modelli già pronti, e addestro un modello solo dove il resto fallisce.</p>
+<h2>Cosa non posso ancora affermare</h2>
+<ul>
+<li>Nessuna parte è validata contro uno strumento di riferimento (motion capture, sensori, Sportsbox, launch monitor). Per il putt ho il confronto della posizione finale con il metro.</li>
+<li>Per lo swing ho misurato la ripetibilità, non l'accuratezza.</li>
+<li>Un solo giocatore (io) per lo swing e pochissime sessioni: non so quanto i risultati valgano per altre persone, campi o luci.</li>
+<li>La vista da dietro dello swing non è ancora stata fatta.</li>
+</ul>
+<h2>Domande per l'esperto di ciclismo</h2>
+<p class="sub">Nel bike fitting da video ci sono problemi simili: angoli articolari, parti del corpo nascoste, profondità da una camera.</p>
+<ol>
+<li>Quando usi una sola camera e quando più camere? Come le sincronizzi e le calibri?</li>
+<li>Contro quale riferimento validi angoli e posizioni, e quale errore consideri accettabile?</li>
+<li>Usi modelli di posa generici o li adatti con etichette tue? Quanti dati servono perché reggano su persone nuove?</li>
+<li>Come gestisci sfocatura, tempo di esposizione e frequenza dei fotogrammi?</li>
+<li>Hai usato modelli 3D del corpo (SMPL, GVHMR, WHAM)? Come controlli profondità e piedi che scivolano?</li>
+<li>Come decidi quando un dato è abbastanza affidabile da mostrarlo all'atleta o al tecnico?</li>
+</ol>
+</section>
+
+<section data-page="putt" hidden>
+<h1>Il putt, visto da dietro la buca (PuttVision)</h1>
+<p>Telefono su cavalletto oltre la buca, di lato, 4K a 60 fps, con audio.</p>
+<h2>Modelli e metodi usati</h2>
+<p>Le misure della pallina non usano reti neurali. Un rilevatore addestrato non è servito: la visione classica ha tracciato la pallina in tutti i 50 putt.</p>
+<div class="models">
+<div><h3>Scacchiera ChArUco</h3><span class="kind">calibrazione dell'obiettivo, OpenCV</span>
+<p>Una scacchiera con piccoli marcatori quadrati dentro le caselle. I marcatori permettono di riconoscere gli angoli anche quando se ne vede solo una parte. Da molte inquadrature si ricavano la focale e la distorsione della lente.</p>
+<p><b>Qui:</b> il programma usa la focale. La distorsione l'ho misurata ma non è ancora applicata, e la misura va rifatta con la scacchiera su un supporto rigido.</p></div>
+<div><h3>PnP (Perspective-n-Point)</h3><span class="kind">geometria, OpenCV</span>
+<p>Conoscendo dove si trovano alcuni punti nel mondo reale e dove compaiono nell'immagine, calcola posizione e orientamento della camera.</p>
+<p><b>Qui:</b> i punti sono dischi sul green misurati col metro. La pallina è il punto in cui la linea di vista della camera incontra il piano a 2,1 cm dal green, l'altezza del suo centro.</p></div>
+<div><h3>Sottrazione dello sfondo e blob</h3><span class="kind">visione classica, nessun addestramento</span>
+<p>Lo sfondo è il valore centrale (mediana) di 25 fotogrammi, quindi ciò che si muove sparisce. In ogni fotogramma restano i gruppi di pixel (blob) diversi dallo sfondo.</p>
+<p><b>Qui:</b> cerco solo ciò che è più bianco dello sfondo, perché la pallina è bianca.</p></div>
+<div><h3>Collegamento a velocità costante</h3><span class="kind">regole</span>
+<p>Per ogni traccia il programma prevede dove sarà l'oggetto nel fotogramma successivo e gli assegna il blob più vicino a quel punto.</p>
+<p><b>Qui:</b> la pallina è la traccia che parte sulla linea del putt. Non ho avuto bisogno di un filtro di Kalman.</p></div>
+<div><h3>Click del putter nell'audio</h3><span class="kind">analisi del segnale</span>
+<p>Misura l'energia del suono alle frequenze alte (sopra 2 kHz) e cerca il picco secco dell'impatto.</p>
+<p><b>Qui:</b> lo cerco solo vicino alla partenza vista nel video, perché in campo ci sono altri rumori forti. Se manca, uso il video.</p></div>
+<div><h3>Modello a decelerazione costante</h3><span class="kind">fisica, minimi quadrati pesati con SciPy</span>
+<p>Ipotizza che la pallina perda velocità a un ritmo costante. Cerca i valori che fanno passare questa curva il più vicino possibile ai punti osservati, dando meno peso a quelli lontani dalla camera, meno precisi.</p>
+<p><b>Qui:</b> dà velocità, tempo di rotolamento e arresto.</p></div>
+<div><h3>MediaPipe Pose Landmarker, versione full</h3><span class="kind">rete neurale di Google già addestrata, Apache 2.0</span>
+<p>Trova 33 punti del corpo in un'immagine. Esiste in tre taglie (lite, full, heavy): più è grande, più è lenta e in genere precisa.</p>
+<p><b>Qui:</b> disegna lo scheletro nel video, su un ritaglio attorno al giocatore. Non entra nelle misure della pallina.</p></div>
+</div>
+<h2>Video di esempio</h2>
+<figure class="tall"><video src="putt.mp4" controls muted loop playsinline preload="metadata"></video><figcaption>Due putt veri elaborati dal programma: uno da 8 m, lungo di 76 cm, e uno da circa 1 m, imbucato. La scia cambia colore con la velocità. "Dubbio" segna i valori che il programma non ritiene affidabili. I totali riguardano solo questi due putt.</figcaption></figure>
+<h2>Immagini dallo studio</h2>
+<figure><img src="putt_traiettorie.jpg" alt="Traiettorie dei putt di un'inquadratura disegnate sul green"><figcaption>Traiettorie tracciate sui video veri (una delle tre inquadrature). Colore = distanza di partenza, pallino = dove si ferma.</figcaption></figure>
+<figure><img src="putt_pallina.jpg" alt="La pallina ingrandita alle diverse distanze di partenza"><figcaption>La pallina appena partita, ingrandita: è piccola ma ben distinta fino a 9 m.</figcaption></figure>
+<h2>Come funziona</h2>
+<ul>
+<li>Prima di avere i video ho simulato 1.500 putt per scenario. Proiettare sul green con la sola omografia sposta la pallina di circa 6 cm, perché il suo centro è a 2,1 cm da terra: per questo interseco il raggio della camera con quel piano.</li>
+<li>La velocità di lancio non si ricava da questa vista. Misuro la <b>velocità equivalente</b>, quella di una pallina che rotolasse da subito.</li>
+<li>I tempi vengono dai timestamp dei frame. Se la camera si sposta tra una clip e l'altra, correggo con la correlazione di fase.</li>
+<li>Uscite: dati in JSON, report HTML e video verticali con scia e dati.</li>
+</ul>
+<h2>Risultati (50 putt veri, da 1 a 9 m)</h2>
+<div class="scroll"><table>
+<tr><th>Misura</th><th>Risultato</th></tr>
+<tr><td>Pallina tracciata</td><td>50 su 50</td></tr>
+<tr><td>Imbucata o no</td><td>50 su 50 corrette (18 imbucate)</td></tr>
+<tr><td>Lunga o corta</td><td>28 su 30</td></tr>
+<tr><td>Posizione finale lungo la linea</td><td>errore mediano 3,4 cm, 90° percentile 11 cm (obiettivi 3 e 8)</td></tr>
+<tr><td>Posizione finale di lato</td><td>6,3 cm mediano, 18 cm al 90° percentile</td></tr>
+<tr><td>Impatto dall'audio</td><td>click usato in 37 putt su 50</td></tr>
+</table></div>
+<div class="warn"><p><b>Limiti:</b> il metodo è stato messo a punto sulla stessa sessione, quindi serve una ripresa nuova. Velocità e direzione di partenza non sono validate. I dischi si indicano ancora a mano e la calibrazione lontano dalla buca è debole.</p></div>
+</section>
+
+<section data-page="swing" hidden>
+<h1>Lo swing visto di fronte (SwingVision)</h1>
+<p>Riferimento di partenza: Sportsbox AI. Swing pieni, 21 swing validi con pitching wedge e ferro 7, 60 fps.</p>
+<p class="sub">Termini per chi non gioca: P1 = posizione di partenza, P4 = top del backswing, P7 = impatto. Sway = spostamento laterale, lift = verticale. Lead = lato del corpo verso il bersaglio.</p>
+<h2>Modelli e metodi usati</h2>
+<div class="models">
+<div><h3>MediaPipe Pose Landmarker, versione heavy</h3><span class="kind">rete neurale di Google già addestrata, Apache 2.0</span>
+<p>Trova 33 punti del corpo in ogni fotogramma. La versione heavy è la più grande delle tre.</p>
+<p><b>Qui:</b> è la base di quasi tutte le misure. L'ho scelta perché trema molto meno della versione full.</p></div>
+<div><h3>ResNet-18 con tre deconvoluzioni</h3><span class="kind">rete neurale addestrata da me in PyTorch, partendo da pesi ImageNet</span>
+<p>ResNet-18 è una rete per immagini a 18 strati, già allenata su un grande archivio di foto (ImageNet). Le deconvoluzioni aggiunte riportano il risultato a una risoluzione più alta e producono una mappa di calore per ogni punto cercato: più la zona è "calda", più è probabile che il punto sia lì. Lo schema è quello di Simple Baselines.</p>
+<p><b>Qui:</b> trova le mani sull'impugnatura e il collo del bastone, e dice se il collo è visibile. Dalla linea tra i due punti ricavo l'angolo del bastone.</p></div>
+<div><h3>Regole per le posizioni P1–P10</h3><span class="kind">geometria, nessun addestramento</span>
+<p>Condizioni scritte a mano sul movimento: per esempio il top è l'istante in cui le mani sono più alte, e il finish quello in cui tornano ferme.</p>
+<p><b>Qui:</b> l'impatto è l'istante in cui la pallina sparisce dal suo posto. Alcune posizioni dipendono dall'angolo del bastone.</p></div>
+<div><h3>Filtro di Savitzky–Golay</h3><span class="kind">analisi del segnale</span>
+<p>In una finestra di tempo che scorre adatta una piccola curva ai dati. Riduce il tremolio senza spostare in avanti o indietro i picchi.</p>
+<p><b>Qui:</b> finestra di 0,1 s, applicata separatamente prima e dopo l'impatto per non appiattire il cambio brusco.</p></div>
+<div><h3>Rotazione dall'accorciamento</h3><span class="kind">geometria, sperimentale</span>
+<p>Quando le spalle ruotano, viste di fronte sembrano più strette. L'angolo è l'arcocoseno del rapporto tra larghezza apparente e larghezza alla partenza.</p>
+<p><b>Qui:</b> stima la rotazione di spalle e anche. Il verso si ricava dalla fase dello swing e il risultato non è validato.</p></div>
+</div>
+<h2>Provati e scartati</h2>
+<div class="models">
+<div><h3>Punti 3D di MediaPipe</h3><p>Il modello stima anche la profondità dei 33 punti. Il bacino risultava ruotato già alla partenza e quasi fermo al top.</p></div>
+<div><h3>MotionBERT</h3><p>Una rete che trasforma una sequenza di punti 2D in 3D. Faceva ruotare petto e bacino quasi allo stesso modo. I suoi pesi sono solo per ricerca.</p></div>
+<div><h3>LSD, ricerca di segmenti dritti</h3><p>Un metodo classico che cerca le linee rette nell'immagine. Per il bastone funzionava all'inizio, poi lo confondeva con le linee dello sfondo.</p></div>
+</div>
+<h2>Cosa fa vedere</h2>
+<figure class="tall"><video src="swing.mp4" controls muted loop playsinline preload="metadata"></video><figcaption>Uscita della pipeline, rallentata: scheletro, bastone in giallo, dati e curve. Il chest turn scritto qui è la stima 2D sperimentale, diversa da quella della pagina 3D.</figcaption></figure>
+<figure><img src="swing_posizioni.jpg" alt="Otto posizioni di uno swing con lo scheletro di MediaPipe"><figcaption>Studio di fattibilità: lo scheletro di MediaPipe alle diverse posizioni.</figcaption></figure>
+<h2>Il modello del bastone</h2>
+<ul>
+<li>548 frame etichettati con una pagina fatta apposta: 261 nitidi, 193 sfocati (segno il centro della scia), 94 con il collo non visibile.</li>
+<li>Aumenti dei dati: rotazione, scala, spostamento, specchio, colore e sfocatura da movimento sintetica.</li>
+<li>Divisione per swing, mai per frame. Su 5 swing esclusi dall'addestramento l'errore mediano dell'angolo è <b>1,0° sui nitidi (90° percentile 6,7°) e 1,4° sugli sfocati (4,0°)</b>.</li>
+</ul>
+<h2>Risultati e limiti</h2>
+<ul>
+<li>Ripetibilità sui 21 swing: pelvis sway al top −6,3 ± 1,0 cm, downswing 0,34 ± 0,02 s, angolo del braccio lead al top 72 ± 6°. Comprende la mia costanza e quella del sistema.</li>
+<li>La scala in centimetri viene dalla mia statura: è approssimata.</li>
+<li>Mani sfocate per circa 250 ms attorno all'impatto, soprattutto per l'esposizione lunga.</li>
+<li>A 60 fps il bastone ruota circa 30° per frame all'impatto: per l'inclinazione all'impatto servono 120 fps.</li>
+<li>L'audio di questi video è sfasato di circa 45 ms, perciò l'impatto si prende dalla palla.</li>
+</ul>
+<div class="warn"><p><b>Il test del bastone ha un confine:</b> stesso giocatore, stesso giorno, stessa camera. Il modello finale è addestrato su tutti i 21 swing, quindi i risultati della pipeline su quegli swing non sono un test indipendente. La <b>vista da dietro</b> (down-the-line) non l'ho ancora fatta.</p></div>
+</section>
+
+<section data-page="swing-3d" hidden>
+<h1>Lo swing in 3D da una sola camera</h1>
+<p>Esperimento di ricerca su 3 swing, partendo dal video frontale. La profondità è stimata dal modello, non misurata. Anche la vista "da dietro" del manichino è una ricostruzione.</p>
+<h2>Modelli usati</h2>
+<p>Sono tutti modelli già addestrati. Lavorano in catena, nell'ordine qui sotto.</p>
+<div class="models">
+<div><h3>YOLO</h3><span class="kind">Ultralytics, licenza AGPL</span>
+<p>Un rilevatore di oggetti che analizza l'immagine in un solo passaggio ed è per questo veloce.</p>
+<p><b>Qui:</b> trova il riquadro attorno alla persona.</p></div>
+<div><h3>ViTPose</h3><span class="kind">rete di tipo Vision Transformer</span>
+<p>Trova i punti del corpo in 2D. Il Transformer divide l'immagine in tasselli e li mette in relazione tra loro.</p>
+<p><b>Qui:</b> dà a GVHMR i punti 2D dentro il riquadro.</p></div>
+<div><h3>HMR2 (4D-Humans)</h3><span class="kind">rete di tipo Transformer</span>
+<p>Nasce per stimare il corpo in 3D da una singola immagine.</p>
+<p><b>Qui:</b> fornisce a GVHMR una descrizione di ciò che si vede in ogni fotogramma.</p></div>
+<div><h3>GVHMR</h3><span class="kind">solo ricerca, uso non commerciale</span>
+<p>Stima il movimento 3D di una persona da un video girato con una sola camera. Per ricostruirne anche lo spostamento nello spazio usa un riferimento allineato con la gravità e con il punto di vista.</p>
+<p><b>Qui:</b> unisce le informazioni precedenti su tutta la sequenza, considerando la camera ferma. Restituisce il corpo sia nel riferimento della camera sia in quello del "mondo".</p></div>
+<div><h3>SMPL-X e SMPL</h3><span class="kind">modelli del corpo del Max Planck Institute, uso non commerciale</span>
+<p>Descrivono un corpo umano con pochi numeri per la forma e per la posa, e da quelli generano la superficie 3D. SMPL-X include anche mani e volto.</p>
+<p><b>Qui:</b> GVHMR lavora con SMPL-X; converto il risultato in SMPL per disegnare il manichino.</p></div>
+<div><h3>three.js</h3><span class="kind">libreria grafica per il browser, non è un modello di intelligenza artificiale</span>
+<p><b>Qui:</b> disegna il manichino nel mio visore, sincronizzato con il video.</p></div>
+</div>
+<h2>Il visore corretto</h2>
+<figure><video src="swing3d.mp4" controls muted loop playsinline preload="metadata"></video><figcaption>Registrazione del visore a metà velocità: a sinistra il video, a destra il manichino visto dal punto in cui stava il telefono.</figcaption></figure>
+<h2>Il problema della testa</h2>
+<p>Chi ha guardato la prima versione ha notato che, andando verso il top, la testa nel video andava a sinistra e quella dell'avatar sembrava andare a destra. Misurando la posizione orizzontale della testa sui 3 swing ho confermato l'errore.</p>
+<figure class="chart"><img src="testa.png" alt="Posizione orizzontale della testa nel tempo: la stima nella camera segue il video, il visore prima della correzione va spesso al contrario"><figcaption>Spostamento orizzontale della testa dall'address, in pixel del video a 720 px (circa 0,5 cm per pixel).</figcaption></figure>
+<div class="scroll"><table>
+<tr><th>Testa, dall'address all'impatto</th><th>Scarto medio dal video</th><th>Correlazione</th></tr>
+<tr><td>Visore prima</td><td>13–16 px (circa 6–8 cm)</td><td>da −0,67 a −0,75</td></tr>
+<tr><td>Visore corretto</td><td>2,5–3,0 px (circa 1,2–1,5 cm)</td><td>da +0,83 a +0,94</td></tr>
+</table></div>
+<ul>
+<li><b>Causa:</b> GVHMR dà il corpo in due riferimenti, quello della camera e quello del "mondo". Il visore disegnava il secondo, che spostava il bacino fino a 42–44 cm rispetto al primo, soprattutto in profondità.</li>
+<li><b>Correzione:</b> il visore usa la posa nel riferimento della camera, con una sola rotazione fissa per mettere il manichino in piedi. La vista frontale parte dalla posizione del telefono. Un controllo automatico confronta la testa con il video.</li>
+<li><b>Sway e lift della testa</b> nel report dello swing non venivano dall'avatar: sono misurati in 2D sul video.</li>
+</ul>
+<h2>Rotazioni sui 3 swing</h2>
+<div class="scroll"><table>
+<tr><th>Rotazione</th><th>Al top (P4)</th><th>All'impatto (P7)</th></tr>
+<tr><td>Bacino</td><td>da −43° a −47°</td><td>da +18° a +22°</td></tr>
+<tr><td>Petto (linea delle clavicole)</td><td>da −100° a −107°</td><td>da −2° a −9°</td></tr>
+</table></div>
+<p class="sub">Negativo = ruotato verso il backswing. Sono ripetibili tra i tre swing e quasi invariate con la correzione, ma senza un riferimento non so se siano accurate.</p>
+<div class="warn"><p><b>Limite che resta:</b> la profondità da una sola camera è incerta. Nelle viste laterale e dall'alto la caviglia lead, che nella realtà è quasi ferma, può spostarsi fino a circa 31 cm in profondità. Vicino all'impatto la testa può sbagliare di 5–7 cm. Per spostamenti 3D affidabili serve una seconda vista.</p></div>
+</section>
+</main>
+<script>
+const pages = [...document.querySelectorAll("[data-page]")];
+function show() {
+  const name = location.hash.slice(1);
+  const current = pages.some(p => p.dataset.page === name) ? name : "quadro";
+  pages.forEach(p => { p.hidden = p.dataset.page !== current; if (p.hidden) p.querySelectorAll("video").forEach(v => v.pause()); });
+  document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + current ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>
